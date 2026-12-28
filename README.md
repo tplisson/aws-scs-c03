@@ -37,8 +37,14 @@ Private notes, labs and progress tracking for the AWS Certified Security - Speci
 │   ├── domain-4-iam.md
 │   ├── domain-5-data-protection.md
 │   └── domain-6-governance.md
-└── notes/
-    └── decision-cards.md      # requirement -> service -> why not the alternatives
+├── notes/
+│   └── decision-cards.md      # requirement -> service -> why not the alternatives
+└── terraform/
+    ├── org/                   # AWS Organization, OUs, accounts, initial SCPs
+    ├── bootstrap/             # state bucket, KMS, GitHub OIDC, plan/apply roles (management acct)
+    ├── member-baseline/       # OIDC + plan/apply roles + boundary, run per member account
+    ├── modules/terraform-roles/
+    └── ci/                    # example GitHub Actions workflow
 ```
 
 ## How to use this repo
@@ -61,5 +67,5 @@ Private notes, labs and progress tracking for the AWS Certified Security - Speci
 - AWS Skill Builder: official SCS-C03 practice question set and exam prep plan.
 - AWS service documentation, reading Troubleshooting and Security best practices sections first.
 
-> [!NOTE]
+> [!NOTE]  
 > The per-domain task statements in the lab guides were taken from a secondary summary of the official exam guide. Verify them against the official domain pages and fix any drift.

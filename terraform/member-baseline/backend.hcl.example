@@ -1,0 +1,9 @@
+# One key per account so stacks never share state.
+bucket       = "tfstate-<mgmt-account-id>-us-east-1"
+key          = "member-baseline/<account-name>/terraform.tfstate"
+region       = "us-east-1"
+encrypt      = true
+kms_key_id   = "alias/terraform-state"
+use_lockfile = true
+# Backend credentials come from the MANAGEMENT profile; the provider uses the member profile.
+profile      = "mgmt"

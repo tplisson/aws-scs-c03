@@ -1,0 +1,17 @@
+# Copy to terraform.tfvars (git-ignored) and edit.
+aws_profile = "mgmt"
+
+member_accounts = {
+  "security-tooling" = {
+    email = "you+aws-sec@example.com"
+    ou    = "security"
+  }
+  "workload" = {
+    email = "you+aws-workload@example.com"
+    ou    = "workloads"
+  }
+}
+
+allowed_regions           = ["ap-southeast-1", "us-east-1"]
+enable_region_restriction = true
+close_accounts_on_destroy = false

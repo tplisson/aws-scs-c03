@@ -1,0 +1,13 @@
+# After the first apply: copy to backend.tf, fill in the bucket/key from the
+# outputs, then run `terraform init -migrate-state`.
+terraform {
+  backend "s3" {
+    bucket       = "tfstate-<mgmt-account-id>-us-east-1"
+    key          = "bootstrap/terraform.tfstate"
+    region       = "us-east-1"
+    encrypt      = true
+    kms_key_id   = "alias/terraform-state"
+    use_lockfile = true
+    profile      = "mgmt"
+  }
+}

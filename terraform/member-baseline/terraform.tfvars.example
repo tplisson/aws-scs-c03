@@ -1,0 +1,8 @@
+aws_profile       = "workload-admin"
+aws_region        = "us-east-1"
+github_repo       = "your-user/scs-c03-prep"
+apply_environment = "prod"
+
+# From `terraform output` in ../bootstrap
+state_bucket_arn  = "arn:aws:s3:::tfstate-<mgmt-account-id>-us-east-1"
+state_kms_key_arn = "arn:aws:kms:us-east-1:<mgmt-account-id>:key/<key-id>"

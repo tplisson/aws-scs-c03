@@ -1,0 +1,51 @@
+# Copy to .github/workflows/terraform-org.yml
+# Set repository variables: AWS_PLAN_ROLE_ARN, AWS_APPLY_ROLE_ARN
+# Create a GitHub environment named "prod" with required reviewers.
+name: terraform-org
+
+on:
+  pull_request:
+    paths: ["terraform/org/**", "terraform/modules/**"]
+  push:
+    branches: [main]
+    paths: ["terraform/org/**", "terraform/modules/**"]
+
+permissions:
+  id-token: write   # OIDC
+  contents: read
+
+defaults:
+  run:
+    working-directory: terraform/org
+
+jobs:
+  plan:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          role-session-name: gha-plan-${{ github.run_id }}
+          aws-region: us-east-1
+      - run: terraform init -input=false
+      - run: terraform fmt -check
+      - run: terraform validate
+      - run: terraform plan -input=false -lock-timeout=60s
+
+  apply:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: prod        # protected: manual approval
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN }}
+          role-session-name: gha-apply-${{ github.run_id }}
+          aws-region: us-east-1
+      - run: terraform init -input=false
+      - run: terraform apply -input=false -auto-approve -lock-timeout=60s

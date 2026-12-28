@@ -1,0 +1,4 @@
+aws_profile       = "mgmt"
+aws_region        = "us-east-1"
+github_repo       = "your-user/scs-c03-prep"
+apply_environment = "prod"
