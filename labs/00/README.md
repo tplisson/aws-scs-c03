@@ -114,11 +114,19 @@ allowed_regions           = ["us-east-1", "ap-southeast-1", "ap-southeast-2"]
 
 - Keep everything in IaC where practical (CloudFormation or Terraform) so teardown is one command.
 
-Terraform files here: [00](00/)
+Terraform files here:
+  - [main.tf](main.tf)
+  - [terraform.tfvars.example](terraform.tfvars.example)
+  - [variables.tf](variables.tf)
+  - [versions.tf](versions.tf)
+
+<br/><br/>
 
 ## Diagnostic  
 
 Take a timed set of official practice questions (AWS Skill Builder publishes an official SCS-C03 practice question set) **cold**. Record the score per domain in [../progress-tracker.md](../progress-tracker.md). Do not study for it; the result tells you which weeks to shorten.
+
+<br/><br/>
 
 ### AWS CLI & Terraform credentials   
 
