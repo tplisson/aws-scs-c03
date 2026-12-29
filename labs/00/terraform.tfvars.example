@@ -1,0 +1,39 @@
+# Copy to terraform.tfvars (git-ignored) and edit.
+aws_profile = "terraform"
+
+member_accounts = {
+  "security-tooling" = {
+    email = "you+aws+security-tooling@xample.com"
+    ou    = "security"
+  }
+  "sandbox01" = {
+    email = "you+aws+sandbox+01@xample.com"
+    ou    = "sandbox"
+  }
+  "sandbox02" = {
+    email = "you+aws+sandbox02@xample.com"
+    ou    = "sandbox"
+  }
+  "workload01" = {
+    email = "you+aws+workload01@xample.com"
+    ou    = "workloads"
+  }
+  "workload-APAC-01" = {
+    email = "you+aws+workload+APAC+01@xample.com"
+    ou    = "APAC"
+  }
+  "workload-EMEA-01" = {
+    email = "you+aws+workload+EMEA+01@xample.com"
+    ou    = "EMEA"
+  }
+  "workload-NAM-01" = {
+    email = "you+aws+workload+NAM+01@xample.com"
+    ou    = "NAM"
+  }
+}
+
+allowed_regions           = ["ap-southeast-1", "ap-southeast-2"]
+enable_region_restriction = true
+close_accounts_on_destroy = false
+
+budget_email_address = "you@xample.com"
