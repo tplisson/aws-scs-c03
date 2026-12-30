@@ -7,7 +7,9 @@
 - Create a fresh AWS Organization with three Organization Units (OU): **sandbox**, **workload**, and **security-tooling** (delegated admin for security services). Use email aliases, MFA on every root user, and no long-lived IAM user keys. Use IAM Identity Center and CLI SSO profiles.
 
 Org structure:
-![Org structure](aws_org_ou_account_hierarchy.png)
+<!-- 
+![Org structure](aws_org_ou_account_hierarchy.png) 
+-->
 
 ```mermaid
 flowchart TD
