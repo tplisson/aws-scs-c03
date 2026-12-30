@@ -1,3 +1,9 @@
+variable "tf_backend_s3_bucket" {
+  description = "S3 bucket for Terraform state (optional)."
+  type        = string
+  default     = null
+}
+
 variable "aws_profile" {
   description = "AWS CLI/SSO profile for the management account (null = default credential chain)."
   type        = string
@@ -21,22 +27,9 @@ variable "member_accounts" {
   }))
 
   validation {
-    condition     = alltrue([for a in values(var.member_accounts) : contains(["security", "workloads", "sandbox", "EMEA", "APAC", "NAM"], a.ou)])
-    error_message = "Each account's OU must start with either \"security\" or \"workloads\" or \"sandbox\" or \"EMEA\" or \"APAC\" or \"NAM\"."
+    condition     = alltrue([for a in values(var.member_accounts) : contains(["security", "workloads", "sandbox", "EMEA", "APAC", "NAM", "decommissioned"], a.ou)])
+    error_message = "Each account's OU must be either \"security\" or \"workloads\" or \"sandbox\" or \"EMEA\" or \"APAC\" or \"NAM\" or \"decommissioned\"."
   }
-
-  # validation {
-  #   condition = alltrue([
-  #     for a in values(var.member_accounts) : anytrue([
-  #       for p in ["security", "workload", "sandbox"] : startswith(a.ou, p)
-  #     ])
-  #   ])
-  #   error_message = "Each account's OU must start with either \"security\", \"workload\" or \"sandbox\"."
-  # }
-  # validation {
-  #   condition     = alltrue([for a in values(var.member_accounts) : can(regex("^(security|workload|sandbox)", a.ou))])
-  #   error_message = "Each account's OU must start with either \"security\" or \"workload\" or \"sandbox\"."
-  # }
 
   validation {
     condition     = alltrue([for a in values(var.member_accounts) : can(regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", a.email))])

@@ -1,5 +1,14 @@
 # Copy to terraform.tfvars (git-ignored) and edit.
+
 aws_profile = "terraform"
+
+tf_backend_s3_bucket = "example-aws-scs-prep-labs-terraform-state"
+
+allowed_regions           = ["us-east-1", "ap-southeast-1", "ap-southeast-2"]
+enable_region_restriction = true
+close_accounts_on_destroy = false
+
+budget_email_address = "you@xample.com"
 
 member_accounts = {
   "security-tooling" = {
@@ -31,9 +40,3 @@ member_accounts = {
     ou    = "NAM"
   }
 }
-
-allowed_regions           = ["ap-southeast-1", "ap-southeast-2"]
-enable_region_restriction = true
-close_accounts_on_destroy = false
-
-budget_email_address = "you@xample.com"
