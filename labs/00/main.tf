@@ -89,18 +89,18 @@ resource "aws_organizations_organizational_unit" "decommissioned" {
   parent_id = aws_organizations_organization.this.roots[0].id
 }
 
-data "aws_iam_policy_document" "example" {
-  statement {
-    effect    = "Allow"
-    actions   = ["*"]
-    resources = ["*"]
-  }
-}
+# data "aws_iam_policy_document" "example" {
+#   statement {
+#     effect    = "Allow"
+#     actions   = ["*"]
+#     resources = ["*"]
+#   }
+# }
 
-resource "aws_organizations_policy" "example" {
-  name    = "example"
-  content = data.aws_iam_policy_document.example.json
-}
+# resource "aws_organizations_policy" "example" {
+#   name    = "example"
+#   content = data.aws_iam_policy_document.example.json
+# }
 
 
 resource "aws_budgets_budget" "all_monthly" {
