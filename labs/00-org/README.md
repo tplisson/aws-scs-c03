@@ -6,6 +6,37 @@
 
 - Create a fresh AWS Organization with three Organization Units (OU): **sandbox**, **workload**, and **security-tooling** (delegated admin for security services). Use email aliases, MFA on every root user, and no long-lived IAM user keys. Use IAM Identity Center and CLI SSO profiles.
 
+Org structure:
+![Org structure](aws_org_ou_account_hierarchy.png)
+
+```mermaid
+flowchart TD
+    root["Organization root<br/>Management account + monthly budget (10 USD)"]
+
+    root --> sec["OU: Security"]
+    root --> wl["OU: Workloads"]
+    root --> sbx["OU: Sandbox"]
+    root --> dec["OU: Decommissioned"]
+
+    sec --> sectool(["Security-Tooling"])
+
+    wl --> w01(["Workload01"])
+    wl --> apac["OU: APAC"]
+    wl --> emea["OU: EMEA"]
+    wl --> nam["OU: NAM"]
+
+    sbx --> sb02(["Sandbox02"])
+
+    classDef ou fill:#EEEDFE,stroke:#534AB7,color:#26215C
+    classDef acct fill:#E1F5EE,stroke:#0F6E56,color:#04342C
+    class sec,wl,sbx,dec,apac,emea,nam ou
+    class sectool,w01,sb02 acct
+
+```
+
+<br/>
+
+Terraform code:
 ```hcl
 resource "aws_organizations_organization" "this" {
   # (resource arguments)
@@ -39,6 +70,7 @@ resource "aws_organizations_account" "security_tooling" {
 
 - In the management account, set a Budgets alert at a threshold you are comfortable with, plus an alert on forecasted spend.
 
+Terraform code:
 ```hcl
 resource "aws_budgets_budget" "all_monthly" {
   name              = "budget-all-monthly"
