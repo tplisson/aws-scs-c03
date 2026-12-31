@@ -1,5 +1,60 @@
 # Organization CloudTrail
 
+## Architecture
+
+This architecture records management API activity from **every account in your AWS Organization** and stores it centrally, away from most of the accounts being audited.
+
+- **Trail:** a multi-region organization trail in the management account records management events from all accounts.
+- **Storage:** logs go to a versioned S3 bucket in Security-Tooling, with public access blocked and TLS required.
+- **Encryption and integrity:** a customer managed KMS key encrypts the logs, and log file validation detects tampering.
+- **Auditing:** a second bucket records access to the log bucket.
+- **Retention:** logs expire after 365 days by default.
+- **SCP:** `protect-log-buckets` is attached to Security-Tooling and protects the logs even from most admins there.
+  - It denies changes to bucket policies, versioning, lifecycle and Object Lock, and deletion of buckets or objects.
+  - It also denies disabling the KMS key, scheduling its deletion, changing its policy or turning off rotation.
+  - Only the SSO `AdministratorAccess` role is exempt. AWS service principals, such as CloudTrail, aren't affected by SCPs.
+
+[!NOTE]  
+Cost stays low by logging only management events and expiring logs after a retention period (365 days by default). The main trade-offs are no data events, no real-time alerting and no cross-region copy. In production, you would typically move the log bucket to a separate **Log Archive** account and consider Object Lock and CloudWatch Logs or EventBridge alerting.  
+
+
+
+```mermaid
+flowchart LR
+    subgraph mgmt["Management account"]
+        trail["Organization trail: org-trail<br/>multi-region, log file validation"]
+        scp["SCP: protect-log-buckets<br/>exempts SSO AdministratorAccess"]
+    end
+
+    subgraph sec["Security-Tooling account"]
+        kms["KMS key: alias/org-cloudtrail<br/>rotation enabled"]
+        logs[("Log bucket: org-cloudtrail-ACCOUNT-REGION<br/>versioned, SSE-KMS, TLS only<br/>expiry: log_retention_days")]
+        access[("Access log bucket<br/>versioned, SSE-S3, TLS only<br/>90-day expiry")]
+        lock["Object Lock: GOVERNANCE<br/>only if object_lock_days > 0"]
+    end
+
+    trail -->|delivers logs| logs
+    trail -->|encrypts with| kms
+    logs -->|server access logs| access
+    lock -.->|optional retention| logs
+    scp -.->|attached to account, denies changes to| sec
+
+    classDef trailc fill:#E6F1FB,stroke:#185FA5,color:#042C53
+    classDef keyc fill:#FAEEDA,stroke:#854F0B,color:#412402
+    classDef bucket fill:#E1F5EE,stroke:#0F6E56,color:#04342C
+    classDef control fill:#FAECE7,stroke:#993C1D,color:#4A1B0C
+    classDef optional fill:#F1EFE8,stroke:#5F5E5A,color:#2C2C2A,stroke-dasharray:5 5
+    class trail trailc
+    class kms keyc
+    class logs,access bucket
+    class scp control
+    class lock optional
+
+    style mgmt fill:#F4F8FD,stroke:#185FA5,color:#042C53
+    style sec fill:#F3FBF8,stroke:#0F6E56,color:#04342C
+
+```
+
 ## Prerequisites
 
 1. **Trusted access.** In the Terraform that manages your imported organization,
