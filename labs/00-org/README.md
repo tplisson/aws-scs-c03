@@ -13,7 +13,7 @@ Org structure:
 
 ```mermaid
 flowchart TD
-    root["Organization root<br/>Management account + monthly budget (10 USD)"]
+    root["Organization root<br/>Management account + monthly budget (100 USD)"]
 
     root --> sec["OU: Security"]
     root --> wl["OU: Workloads"]
