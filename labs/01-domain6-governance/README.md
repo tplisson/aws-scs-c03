@@ -71,7 +71,7 @@ flowchart LR
 1. **Trusted access.** In the Terraform that manages your imported organization,
    add `cloudtrail.amazonaws.com` to the existing list (keep the other entries):
 
-   ```hcl
+   ```terraform
    resource "aws_organizations_organization" "this" {
      feature_set                   = "ALL"
      aws_service_access_principals = [
@@ -86,7 +86,7 @@ flowchart LR
    other accounts and apply (`aws_organizations_organizational_unit.security`
    must match the name you use for the Security OU):
 
-   ```hcl
+   ```terraform
    resource "aws_organizations_account" "security_tooling" {
      name      = "Security-Tooling"
      email     = "you+security-tooling@example.com" # must be unused
@@ -102,7 +102,211 @@ flowchart LR
    An invited (not created) account has no `OrganizationAccountAccessRole`;
    create it manually or set `security_role_name`.
 
-## Deploy
+## CloudTrail Organization trail in Management Account
+
+
+
+## Org Trail S3 bucket in Security-Tooling / Log-Archive Account
+
+<details><summary>S3 Bucket Terraform config</summary><p>
+
+```terraform
+# ---------- S3 bucket (Security-Tooling) ----------
+
+resource "aws_s3_bucket" "trail" {
+  #checkov:skip=CKV2_AWS_62:No consumer for object notifications
+  #checkov:skip=CKV_AWS_144:Replication not justified for a lab (cost)
+  provider = aws.security
+  bucket   = local.bucket_name
+}
+
+resource "aws_s3_bucket_public_access_block" "trail" {
+  provider                = aws.security
+  bucket                  = aws_s3_bucket.trail.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_ownership_controls" "trail" {
+  provider = aws.security
+  bucket   = aws_s3_bucket.trail.id
+  rule {
+    object_ownership = "BucketOwnerEnforced"
+  }
+}
+
+resource "aws_s3_bucket_versioning" "trail" {
+  provider = aws.security
+  bucket   = aws_s3_bucket.trail.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "trail" {
+  provider = aws.security
+  bucket   = aws_s3_bucket.trail.id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm     = "aws:kms"
+      kms_master_key_id = aws_kms_key.trail.arn
+    }
+  }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "trail" {
+  provider   = aws.security
+  bucket     = aws_s3_bucket.trail.id
+  depends_on = [aws_s3_bucket_versioning.trail]
+
+  rule {
+    id     = "expire-logs"
+    status = "Enabled"
+    filter {}
+    expiration {
+      days = var.log_retention_days
+    }
+    noncurrent_version_expiration {
+      noncurrent_days = 90
+    }
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+  }
+}
+```
+
+---
+
+</p></details>
+
+<details><summary>S3 Bucket policy</summary><p>
+
+```json
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "CloudTrailAclCheck",
+            "Effect": "Allow",
+            "Principal": {
+                "Service": "cloudtrail.amazonaws.com"
+            },
+            "Action": "s3:GetBucketAcl",
+            "Resource": "arn:aws:s3:::org-cloudtrail-222222222222-ap-southeast-1",
+            "Condition": {
+                "StringEquals": {
+                    "aws:SourceArn": "arn:aws:cloudtrail:ap-southeast-1:111111111111:trail/org-trail"
+                }
+            }
+        },
+        {
+            "Sid": "CloudTrailWrite",
+            "Effect": "Allow",
+            "Principal": {
+                "Service": "cloudtrail.amazonaws.com"
+            },
+            "Action": "s3:PutObject",
+            "Resource": [
+                "arn:aws:s3:::org-cloudtrail-222222222222-ap-southeast-1/AWSLogs/o-91qijvpnvt/*",
+                "arn:aws:s3:::org-cloudtrail-222222222222-ap-southeast-1/AWSLogs/111111111111/*"
+            ],
+            "Condition": {
+                "StringEquals": {
+                    "aws:SourceArn": "arn:aws:cloudtrail:ap-southeast-1:111111111111:trail/org-trail",
+                    "s3:x-amz-acl": "bucket-owner-full-control"
+                }
+            }
+        },
+        {
+            "Sid": "DenyInsecureTransport",
+            "Effect": "Deny",
+            "Principal": "*",
+            "Action": "s3:*",
+            "Resource": [
+                "arn:aws:s3:::org-cloudtrail-222222222222-ap-southeast-1/*",
+                "arn:aws:s3:::org-cloudtrail-222222222222-ap-southeast-1"
+            ],
+            "Condition": {
+                "Bool": {
+                    "aws:SecureTransport": "false"
+                }
+            }
+        }
+    ]
+}
+```
+
+---
+
+</p></details>
+
+
+<details><summary>KMS Key Policy</summary><p>
+
+```json
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "SecurityAccountAdmin",
+            "Effect": "Allow",
+            "Principal": {
+                "AWS": "arn:aws:iam::222222222222:root"
+            },
+            "Action": "kms:*",
+            "Resource": "*"
+        },
+        {
+            "Sid": "CloudTrailEncrypt",
+            "Effect": "Allow",
+            "Principal": {
+                "Service": "cloudtrail.amazonaws.com"
+            },
+            "Action": "kms:GenerateDataKey*",
+            "Resource": "*",
+            "Condition": {
+                "StringEquals": {
+                    "kms:EncryptionContext:aws:cloudtrail:arn": "arn:aws:cloudtrail:ap-southeast-1:111111111111:trail/org-trail",
+                    "aws:SourceArn": "arn:aws:cloudtrail:ap-southeast-1:111111111111:trail/org-trail"
+                }
+            }
+        },
+        {
+            "Sid": "CloudTrailDescribe",
+            "Effect": "Allow",
+            "Principal": {
+                "Service": "cloudtrail.amazonaws.com"
+            },
+            "Action": "kms:DescribeKey",
+            "Resource": "*",
+            "Condition": {
+                "StringEquals": {
+                    "aws:SourceArn": "arn:aws:cloudtrail:ap-southeast-1:111111111111:trail/org-trail"
+                }
+            }
+        }
+    ]
+}
+```
+
+---
+
+</p></details>
+
+## Deployment
+
+Terraform files here:
+  - [main.tf](main.tf)
+  - [access_logs.tf](access_logs.tf)
+  - [object_lock.tf](object_lock.tf)
+  - [outputs.tf](outputs.tf)
+  - [scp.tf](scp.tf)
+  - [terraform.tfvars.example](terraform.tfvars.example)
+  - [variables.tf](variables.tf)
+  - [versions.tf](versions.tf)
 
 Run with management account credentials that may assume the role above
 (IAM Identity Center admin session, not root).
@@ -120,6 +324,22 @@ terraform apply
 
 ```bash
 aws cloudtrail get-trail-status --name org-trail --region ap-southeast-1
+```
+```bash
 # After about 15 minutes, using Security-Tooling credentials:
 aws s3 ls s3://org-cloudtrail-<security-account-id>-ap-southeast-1/AWSLogs/ --recursive | head
+```
+
+Check SCP policy:
+```bash
+aws s3api put-bucket-versioning \
+  --bucket org-cloudtrail-<security-account-id>-ap-southeast-1 \
+  --versioning-configuration Status=Enabled \
+  --profile <your-profile>   # other than security
+```
+```bash
+aws kms disable-key-rotation \
+  --key-id "arn:aws:kms:ap-southeast-1:<security-account-id>:key/<kms-arn>" \
+  --region ap-southeast-1 \
+  --profile <your-profile>   # other than security
 ```
