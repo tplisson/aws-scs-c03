@@ -107,18 +107,18 @@ variable "allowed_regions" {
 
 `terraform.tfvars`
 ```hcl
-allowed_regions           = ["us-east-1", "ap-southeast-1", "ap-southeast-2"]
+allowed_regions = ["us-east-1", "ap-southeast-1", "ap-southeast-2"]
 ```
 
 <br/>
 
 - Keep everything in IaC where practical (CloudFormation or Terraform) so teardown is one command.
 
-Terraform files [here](00/):
-  - [main.tf](00/main.tf)
-  - [terraform.tfvars.example](00/terraform.tfvars.example)
-  - [variables.tf](00/variables.tf)
-  - [versions.tf](00/versions.tf)
+Terraform files [here](00-org/):
+  - [main.tf](00-org/main.tf)
+  - [terraform.tfvars.example](00-org/terraform.tfvars.example)
+  - [variables.tf](00-org/variables.tf)
+  - [versions.tf](00-org/versions.tf)
 
 <br/><br/>
 
