@@ -14,10 +14,10 @@ This architecture records management API activity from **every account in your A
   - It also denies disabling the KMS key, scheduling its deletion, changing its policy or turning off rotation.
   - Only the SSO `AdministratorAccess` role is exempt. AWS service principals, such as CloudTrail, aren't affected by SCPs.
 
-[!NOTE]  
-Cost stays low by logging only management events and expiring logs after a retention period (365 days by default). The main trade-offs are no data events, no real-time alerting and no cross-region copy. In production, you would typically move the log bucket to a separate **Log Archive** account and consider Object Lock and CloudWatch Logs or EventBridge alerting.  
+> [!NOTE]  
+> Cost stays low by logging only management events and expiring logs after a retention period (365 days by default). The main trade-offs are no data events, no real-time alerting and no cross-region copy. In production, you would typically move the log bucket to a separate **Log Archive** account and consider Object Lock and CloudWatch Logs or EventBridge alerting.  
 
-
+<br/>
 
 ```mermaid
 flowchart LR
