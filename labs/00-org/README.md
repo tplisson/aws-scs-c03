@@ -27,12 +27,17 @@ flowchart TD
     wl --> emea["OU: EMEA"]
     wl --> nam["OU: NAM"]
 
+    apac --> apac01["workload-APAC-01"]
+    emea --> emea01["workload-EAMA-01"]
+    nam --> nam01["workload-NAM-01"]
+
+    sbx --> sb01(["Sandbox01"])
     sbx --> sb02(["Sandbox02"])
 
     classDef ou fill:#EEEDFE,stroke:#534AB7,color:#26215C
     classDef acct fill:#E1F5EE,stroke:#0F6E56,color:#04342C
     class sec,wl,sbx,dec,apac,emea,nam ou
-    class sectool,w01,sb02 acct
+    class sectool,w01,sb02,apac01,emea01,nam01, acct
 
 ```
 
