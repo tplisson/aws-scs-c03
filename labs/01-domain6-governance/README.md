@@ -21,6 +21,10 @@ This architecture records management API activity from **every account in your A
 
 ```mermaid
 flowchart LR
+    subgraph member["Member account: Workload01"]
+        activity["API activity<br/>management events"]
+    end
+
     subgraph mgmt["Management account"]
         trail["Organization trail: org-trail<br/>multi-region, log file validation"]
         scp["SCP: protect-log-buckets<br/>exempts SSO AdministratorAccess"]
@@ -33,17 +37,20 @@ flowchart LR
         lock["Object Lock: GOVERNANCE<br/>only if object_lock_days > 0"]
     end
 
+    activity -->|recorded by| trail
     trail -->|delivers logs| logs
     trail -->|encrypts with| kms
     logs -->|server access logs| access
     lock -.->|optional retention| logs
     scp -.->|attached to account, denies changes to| sec
 
+    classDef memberc fill:#EEEDFE,stroke:#534AB7,color:#26215C
     classDef trailc fill:#E6F1FB,stroke:#185FA5,color:#042C53
     classDef keyc fill:#FAEEDA,stroke:#854F0B,color:#412402
     classDef bucket fill:#E1F5EE,stroke:#0F6E56,color:#04342C
     classDef control fill:#FAECE7,stroke:#993C1D,color:#4A1B0C
     classDef optional fill:#F1EFE8,stroke:#5F5E5A,color:#2C2C2A,stroke-dasharray:5 5
+    class activity memberc
     class trail trailc
     class kms keyc
     class logs,access bucket
@@ -52,7 +59,7 @@ flowchart LR
 
     style mgmt fill:#F4F8FD,stroke:#185FA5,color:#042C53
     style sec fill:#F3FBF8,stroke:#0F6E56,color:#04342C
-
+    style member fill:#F8F7FE,stroke:#534AB7,color:#26215C
 ```
 
 ## Prerequisites
