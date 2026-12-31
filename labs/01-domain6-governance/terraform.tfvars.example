@@ -1,0 +1,6 @@
+aws_profile_mgmt     = "terraform"
+aws_profile_security = "security"
+region               = "ap-southeast-1"
+security_account_id = "111122223333"
+
+tf_backend_s3_bucket = "example-aws-scs-prep-labs-terraform-state"
