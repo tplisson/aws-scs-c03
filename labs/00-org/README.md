@@ -37,7 +37,7 @@ flowchart TD
     classDef ou fill:#EEEDFE,stroke:#534AB7,color:#26215C
     classDef acct fill:#E1F5EE,stroke:#0F6E56,color:#04342C
     class sec,wl,sbx,dec,apac,emea,nam ou
-    class sectool,w01,sb02,apac01,emea01,nam01, acct
+    class sectool,w01,sb01,sb02,apac01,emea01,nam01, acct
 
 ```
 
